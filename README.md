@@ -19,23 +19,23 @@ Publiez rapidement sur Twitter/X et LinkedIn, avec ou sans IA.
   - Texte (jusqu’à ~3000 caractères)
   - Médias: images ≤ 9 ou 1 vidéo MP4 (upload natif via Assets + UGC Posts)
 - Sélection de fichiers: avertissements par plateforme (non bloquants)
+- Toasters de retour en haut à droite; nettoyage auto des fichiers locaux après succès
 
 ## Prérequis
 
 - Python 3.10+
 - Node 18+
 
-## Démarrage rapide (Windows PowerShell)
+## Démarrage rapide (Windows CMD)
 
-```powershell
-cd "C:\Users\Administrator\Desktop\Nouveau dossier (4)\echopost"
+```bat
 
 python -m venv .venv
-. .venv\Scripts\Activate.ps1
+.venv\Scripts\activate
 pip install -r requirements.txt
 
-Copy-Item .env.example .env
-# Éditez .env (voir Config)
+copy .env.example .env
+REM Éditez .env (voir Config)
 
 uvicorn app:app --reload --port 8000
 
@@ -70,7 +70,7 @@ LINKEDIN_ORG_URN=urn:li:organization:123456
 2. Authorized redirect URLs: `http://localhost:4321/callback`
 3. Ouvre:  
    `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=CLIENT_ID&redirect_uri=http%3A%2F%2Flocalhost%3A4321%2Fcallback&scope=w_member_social%20openid`
-4. Échange le code via `accessToken` et place `LINKEDIN_ACCESS_TOKEN` dans `.env`.
+4. Échange le code via accessToken et place `LINKEDIN_ACCESS_TOKEN` dans `.env`.
 
 ## Utilisation
 
