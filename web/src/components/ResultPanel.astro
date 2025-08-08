@@ -1,0 +1,31 @@
+<section class=" mt-4 rounded-2xl border border-white/10 bg-white/10 p-0 backdrop-blur-md">
+  <button id="result-toggle" type="button" class="flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left text-slate-200 hover:brightness-110">
+    <span class="text-sm">Détails de la publication (logs)</span>
+    <svg id="result-caret" class="h-4 w-4 transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z" clip-rule="evenodd" />
+    </svg>
+  </button>
+  <div id="result-wrapper" class="max-h-0 overflow-hidden transition-all duration-300">
+    <div id="result" class="whitespace-pre-wrap border-t border-white/10 bg-black/20 p-3 text-slate-200"></div>
+  </div>
+
+  <script>
+    const btn = document.getElementById('result-toggle');
+    const wrap = document.getElementById('result-wrapper');
+    const caret = document.getElementById('result-caret');
+    let open = false;
+    function setOpen(v){
+      open = v;
+      if (open) {
+        wrap.style.maxHeight = wrap.scrollHeight + 'px';
+        caret.style.transform = 'rotate(180deg)';
+      } else {
+        wrap.style.maxHeight = '0px';
+        caret.style.transform = 'rotate(0deg)';
+      }
+    }
+    btn.addEventListener('click', () => setOpen(!open));
+    // Start collapsed
+    setOpen(false);
+  </script>
+</section> 

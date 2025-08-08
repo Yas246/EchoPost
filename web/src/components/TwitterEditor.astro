@@ -1,0 +1,24 @@
+<div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-md">
+  <label class="mb-2 block text-slate-200">Votre post Twitter (≤ 280 caractères)</label>
+  <textarea id="tw" rows="9" class="w-full resize-y rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none focus:ring-2 focus:ring-primary/40"></textarea>
+  <div class="mt-1 text-right text-xs text-slate-400"><span id="tw-count">0</span>/280</div>
+  <script>
+    const tw = document.getElementById('tw');
+    const twCount = document.getElementById('tw-count');
+    const twUrl = document.getElementById('tw-url');
+
+    function computeLen(){
+      const base = (tw.value||'').trim();
+      const url = (twUrl?.value||'').trim();
+      return url ? (base.length + 1 + url.length) : base.length;
+    }
+    function update(){
+      const total = computeLen();
+      twCount.textContent = total;
+      twCount.classList.toggle('text-rose-400', total > 280);
+    }
+    tw.addEventListener('input', update);
+    if (twUrl) twUrl.addEventListener('input', update);
+    update();
+  </script>
+</div> 

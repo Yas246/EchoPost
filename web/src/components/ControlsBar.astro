@@ -1,0 +1,24 @@
+<div class="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-md">
+  <div class="flex flex-wrap items-center gap-4">
+    <label class="inline-flex items-center gap-2 text-slate-200">
+      <input id="use-twitter" type="checkbox" checked class="h-4 w-4 rounded border-white/20 bg-white/10 text-primary focus:ring-0" />
+      Twitter/X
+    </label>
+    <label class="inline-flex items-center gap-2 text-slate-200">
+      <input id="use-linkedin" type="checkbox" checked class="h-4 w-4 rounded border-white/20 bg-white/10 text-secondary focus:ring-0" />
+      LinkedIn
+    </label>
+    <div class="ms-auto flex items-center gap-3">
+      <input id="file" type="file" multiple accept="image/*,video/mp4" class="hidden" />
+      <button id="file-btn" class="rounded-xl border border-white/10 bg-white/10 px-3 py-2 text-sm text-slate-200 backdrop-blur hover:brightness-110">Sélect. fichiers</button>
+      <span id="file-name" class="text-sm text-slate-400">Aucun fichier choisi</span>
+      <button id="pub" class="relative inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-secondary px-4 py-2 text-white shadow-lg shadow-cyan-500/20 transition-all active:scale-95 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">
+        <svg class="pub-spinner hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+        </svg>
+        <span class="pub-label">Publier</span>
+      </button>
+    </div>
+  </div>
+</div> 

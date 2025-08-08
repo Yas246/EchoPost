@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.so
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+.mypy_cache/
+.pytest_cache/
+.pytype/
+.cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Base de données & uploads temporaires
+posts.db
+*.sqlite3
+static/uploads/
+
+# Variables d'environnement
+.env
+.env.*
+!/.env.example
+/web/.env
+/web/.env.*
+
+# Node/Astro
+web/node_modules/
+web/.astro/
+web/dist/
+web/.vite/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.code-workspace 

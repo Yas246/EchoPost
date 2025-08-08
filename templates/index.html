@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EchoPost</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="brand">
+        <h1>EchoPost</h1>
+        <p class="subtitle">
+          Publiez sur Twitter/X et LinkedIn — avec ou sans IA
+        </p>
+      </div>
+
+      <div class="modes segmented">
+        <input
+          id="mode-manual"
+          type="radio"
+          name="mode"
+          value="manual"
+          checked
+        />
+        <label for="mode-manual">Mode manuel</label>
+        <input id="mode-ai" type="radio" name="mode" value="ai" />
+        <label for="mode-ai">Mode IA</label>
+      </div>
+
+      <div id="ai-section" class="hidden glass-sub">
+        <label for="idea">Décrivez votre idée</label>
+        <textarea
+          id="idea"
+          placeholder="Par ex: présenter un apprentissage, un lancement produit, une astuce..."
+        ></textarea>
+        <button id="generateBtn" class="secondary">Générer avec IA</button>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label for="content-twitter"
+            >Votre post Twitter (≤ 280 caractères)</label
+          >
+          <textarea
+            id="content-twitter"
+            rows="6"
+            placeholder="Court et percutant..."
+          ></textarea>
+          <div class="meta-row">
+            <div class="counter"><span id="tw-count">0</span>/280</div>
+          </div>
+        </div>
+        <div>
+          <label for="content-linkedin">Votre post LinkedIn</label>
+          <textarea
+            id="content-linkedin"
+            rows="8"
+            placeholder="Version plus détaillée..."
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="platforms glass-sub">
+        <label><input type="checkbox" id="twitter" checked /> Twitter/X</label>
+        <label><input type="checkbox" id="linkedin" checked /> LinkedIn</label>
+      </div>
+
+      <div class="media glass-sub">
+        <label for="media">Ajouter des médias (images/vidéos)</label>
+        <input type="file" id="media" multiple />
+      </div>
+
+      <div class="actions">
+        <button id="publishBtn">Publier</button>
+      </div>
+
+      <div id="result" class="result"></div>
+    </div>
+
+    <script src="/static/script.js"></script>
+  </body>
+</html>

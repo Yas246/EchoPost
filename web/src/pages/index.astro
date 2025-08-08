@@ -1,0 +1,229 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandHeader from '../components/BrandHeader.astro';
+import ModeIA from '../components/ModeIA.astro';
+import TwitterEditor from '../components/TwitterEditor.astro';
+import LinkedInEditor from '../components/LinkedInEditor.astro';
+import ControlsBar from '../components/ControlsBar.astro';
+import ResultPanel from '../components/ResultPanel.astro';
+---
+
+<BaseLayout title="EchoPost">
+  <BrandHeader />
+  <ModeIA />
+
+  <section class="grid gap-6 md:grid-cols-2">
+    <TwitterEditor />
+    <LinkedInEditor />
+  </section>
+
+  <ControlsBar />
+
+  
+  <ResultPanel />
+
+  <script>
+    const API_BASE = import.meta.env.PUBLIC_API_BASE || '';
+
+    const tw = document.getElementById('tw');
+    const twUrl = document.getElementById('tw-url');
+    const li = document.getElementById('li');
+    const pub = document.getElementById('pub');
+    const result = document.getElementById('result');
+
+    const pubSpinner = pub.querySelector('.pub-spinner');
+    const pubLabel = pub.querySelector('.pub-label');
+
+    const fileInput = document.getElementById('file');
+    const fileBtn = document.getElementById('file-btn');
+    const fileName = document.getElementById('file-name');
+
+    let selectedFiles = [];
+
+    // Toast root + helper
+    const toastRoot = document.createElement('div');
+    toastRoot.id = 'toast-root';
+    toastRoot.className = 'fixed top-6 right-6 z-50 space-y-3';
+    document.body.appendChild(toastRoot);
+    function showToast(message, type = 'success'){
+      const el = document.createElement('div');
+      el.role = 'status';
+      el.className = `pointer-events-auto rounded-xl px-4 py-3 shadow-lg backdrop-blur text-white transition-all duration-300 translate-y-2 opacity-0 ${type === 'success' ? 'bg-emerald-600/90' : 'bg-rose-600/90'}`;
+      el.textContent = message;
+      toastRoot.appendChild(el);
+      requestAnimationFrame(()=>{ el.classList.remove('translate-y-2','opacity-0'); });
+      setTimeout(()=>{
+        el.classList.add('opacity-0','translate-y-2');
+        el.addEventListener('transitionend', ()=> el.remove(), { once: true });
+      }, 3000);
+    }
+
+    // Reset all UI state on load/refresh (avoid browser form restoration)
+    function resetAll(){
+      // Text areas & inputs
+      if (tw) { tw.value = ''; tw.dispatchEvent(new Event('input')); }
+      if (twUrl) twUrl.value = '';
+      if (li) li.value = '';
+      const idea = document.getElementById('idea');
+      const ideaUrl = document.getElementById('idea-url');
+      if (idea) idea.value = '';
+      if (ideaUrl) ideaUrl.value = '';
+
+      // Platforms
+      const useTw = document.getElementById('use-twitter');
+      const useLi = document.getElementById('use-linkedin');
+      if (useTw) useTw.checked = true;
+      if (useLi) useLi.checked = true;
+
+      // Mode = manuel par défaut
+      const toggle = document.getElementById('mode-switch');
+      const manualLink = document.getElementById('manual-link');
+      const aiPanel = document.getElementById('ai-panel');
+      if (toggle) {
+        toggle.checked = false;
+        // Déclenche la mise à jour du composant ModeIA
+        toggle.dispatchEvent(new Event('change'));
+      }
+      if (manualLink) manualLink.classList.remove('hidden');
+      if (aiPanel) { aiPanel.classList.add('hidden','opacity-0','translate-y-2'); }
+
+      // Files
+      selectedFiles = [];
+      if (fileInput) fileInput.value = '';
+      if (fileName) fileName.textContent = 'Aucun fichier choisi';
+
+      // Result
+      if (result) result.textContent = '';
+      if (pub) { pub.disabled = false; pubSpinner.classList.add('hidden'); pubLabel.textContent = 'Publier'; }
+      // Scroll top
+      window.scrollTo(0,0);
+    }
+    window.addEventListener('DOMContentLoaded', resetAll);
+    window.addEventListener('pageshow', resetAll);
+
+    fileBtn.addEventListener('click', () => fileInput.click());
+
+    function getVideoDuration(file){
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.src = url;
+        video.onloadedmetadata = () => {
+          URL.revokeObjectURL(url);
+          resolve(video.duration || 0);
+        };
+        video.onerror = () => { URL.revokeObjectURL(url); resolve(0); };
+      });
+    }
+
+    fileInput.addEventListener('change', async () => {
+      const files = Array.from(fileInput.files || []);
+      selectedFiles = files; // ne pas filtrer; warnings seulement
+
+      const images = files.filter(f => f.type.startsWith('image/'));
+      const videos = files.filter(f => f.type === 'video/mp4');
+
+      const useTw = document.getElementById('use-twitter').checked;
+      const useLi = document.getElementById('use-linkedin').checked;
+
+      let warnings = [];
+
+      if (useTw) {
+        if (videos.length > 1) warnings.push('Twitter: 1 vidéo max.');
+        if (videos.length >= 1 && images.length > 0) warnings.push('Twitter: pas de mix vidéo + images.');
+        if (images.length > 4) warnings.push('Twitter: 4 images max.');
+        if (videos.length === 1) {
+          const duration = await getVideoDuration(videos[0]);
+          if (duration > 120) warnings.push('Twitter: vidéo > 120s — risque d’échec.');
+        }
+      }
+
+      if (useLi) {
+        if (videos.length > 1) warnings.push('LinkedIn: 1 vidéo max par post.');
+        if (images.length > 9) warnings.push('LinkedIn: jusqu’à 9 images par post.');
+      }
+
+      const names = selectedFiles.map(f => f.name);
+      fileName.textContent = names.length ? names.join(', ') : 'Aucun fichier choisi';
+      fileName.classList.toggle('text-rose-300', warnings.length > 0);
+      if (warnings.length) fileName.textContent += ` — ${warnings.join(' ')}`;
+    });
+
+    function pulseResult(){
+      if (!result) return;
+      result.classList.remove('animate-pulse');
+      void result.offsetWidth;
+      result.classList.add('animate-pulse');
+      setTimeout(()=> result.classList.remove('animate-pulse'), 400);
+    }
+
+    // Generate via Mode IA panel button
+    const genIdea = document.getElementById('gen-idea');
+    genIdea?.addEventListener('click', async () => {
+      const idea = (document.getElementById('idea')?.value || '').trim();
+      const url = (document.getElementById('idea-url')?.value || '').trim();
+      if (!idea) { alert('Veuillez saisir une idée.'); return; }
+      const originalText = genIdea.textContent;
+      genIdea.disabled = true; genIdea.textContent = 'Génération...'; genIdea.classList.add('opacity-80');
+      try {
+        const res = await fetch(`${API_BASE}/generate`, { method:'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ idea, url }) });
+        const data = await res.json();
+        tw.value = data.twitter || '';
+        li.value = data.linkedin || '';
+        tw.dispatchEvent(new Event('input'));
+        pulseResult();
+      } catch (e) {
+        alert('Erreur lors de la génération');
+      } finally {
+        genIdea.disabled = false; genIdea.textContent = originalText; genIdea.classList.remove('opacity-80');
+      }
+    });
+
+    function buildTwitterWithUrl(text, url){
+      const t = (text||'').trim();
+      const u = (url||'').trim();
+      if (!u) return t;
+      const budget = Math.max(0, 280 - u.length - 1);
+      const trimmed = t.length <= budget ? t : (t.slice(0, budget-1).trim() + '…');
+      return (trimmed + ' ' + u).trim();
+    }
+
+    pub.addEventListener('click', async () => {
+      const useTw = document.getElementById('use-twitter').checked;
+      const useLi = document.getElementById('use-linkedin').checked;
+      if (!useTw && !useLi) { alert('Sélectionnez au moins une plateforme'); return; }
+      const form = new FormData();
+      if (useTw) form.append('platforms','twitter');
+      if (useLi) form.append('platforms','linkedin');
+
+      const twFinal = buildTwitterWithUrl(tw.value, twUrl?.value);
+      form.append('twitter_content', (twFinal||''));
+      form.append('linkedin_content', (li.value||''));
+      for (const f of selectedFiles) form.append('files', f);
+
+      pub.disabled = true; pubSpinner.classList.remove('hidden'); pubLabel.textContent = 'Publication...';
+      result.textContent = 'Publication...';
+      try {
+        const res = await fetch(`${API_BASE}/publish`, { method:'POST', body: form });
+        const data = await res.json();
+        result.textContent = JSON.stringify(data, null, 2);
+        pulseResult();
+        const results = Array.isArray(data.results) ? data.results : [];
+        const errors = results.filter(r => r.status !== 'posted');
+        if (results.length && errors.length === 0) {
+          showToast(`Publication réussie: ${results.map(r=>r.platform).join(', ')}`, 'success');
+        } else if (results.length && errors.length > 0) {
+          showToast(`Publication partielle: ${errors.map(e=>e.platform).join(', ')} en erreur`, 'error');
+        } else {
+          showToast('Publication terminée', 'success');
+        }
+      } catch (e) {
+        result.textContent = 'Erreur lors de la publication';
+        showToast('Erreur lors de la publication', 'error');
+      } finally {
+        pub.disabled = false; pubSpinner.classList.add('hidden'); pubLabel.textContent = 'Publier';
+      }
+    });
+  </script>
+</BaseLayout> 

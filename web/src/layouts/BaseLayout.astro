@@ -1,0 +1,20 @@
+---
+export interface Props { title?: string }
+const { title = 'EchoPost' } = Astro.props as Props;
+---
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-midnight text-white relative overflow-x-hidden">
+    <div class="pointer-events-none fixed inset-0 -z-10">
+      <div class="absolute -left-40 -top-40 h-[40rem] w-[40rem] rounded-full bg-primary/20 blur-3xl"></div>
+      <div class="absolute right-0 top-20 h-[30rem] w-[30rem] rounded-full bg-secondary/20 blur-3xl"></div>
+    </div>
+    <main class="mx-auto max-w-6xl px-6 py-10">
+      <slot />
+    </main>
+  </body>
+</html> 

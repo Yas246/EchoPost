@@ -1,0 +1,64 @@
+<section class="mb-6">
+  <div class="flex items-center justify-center gap-4">
+    <div class="relative inline-grid grid-cols-2 rounded-full border border-white/10 bg-white/5 text-slate-200 backdrop-blur">
+      <input id="mode-switch" type="checkbox" class="peer sr-only" />
+      <div id="seg-knob" class="pointer-events-none absolute left-0 top-0 h-full w-1/2 rounded-full bg-white/20 backdrop-blur-sm transition-transform duration-200 translate-x-0 peer-checked:translate-x-full"></div>
+      <button id="seg-manual" type="button" class="z-10 cursor-pointer select-none px-4 py-2 text-sm">Mode manuel</button>
+      <button id="seg-ai" type="button" class="z-10 cursor-pointer select-none px-4 py-2 text-sm">Mode IA</button>
+    </div>
+  </div>
+
+  <!-- Lien global pour le mode manuel -->
+  <div id="manual-link" class="mt-3 rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-md">
+    <label class="mb-1 block text-slate-200" for="tw-url">Lien du projet (optionnel)</label>
+    <input id="tw-url" type="url" placeholder="https://..." class="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-primary/40" />
+    <p class="mt-1 text-xs text-slate-400">Ce lien sera ajouté à la fin de votre tweet et pris en compte dans le calcul des 280 caractères.</p>
+  </div>
+
+  <div id="ai-panel" class="mt-3 hidden translate-y-2 opacity-0 transition-all duration-300 will-change-transform rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-md">
+    <label class="mb-2 block text-slate-200" for="idea">Décrivez votre idée</label>
+    <textarea id="idea" rows="4" class="w-full resize-y rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none focus:ring-2 focus:ring-primary/40" placeholder="Ex: lancement d'un produit, apprentissage, astuce..."></textarea>
+    <div class="mt-3">
+      <label class="mb-1 block text-slate-200" for="idea-url">Lien du projet (optionnel)</label>
+      <input id="idea-url" type="url" placeholder="https://..." class="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-white outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-primary/40" />
+      <p class="mt-1 text-xs text-slate-400">Ce lien sera ajouté à la fin de votre tweet et pris en compte dans le calcul des 280 caractères.</p>
+    </div>
+    <div class="mt-3 flex justify-end">
+      <button id="gen-idea" class="rounded-xl bg-gradient-to-r from-slate-600 to-slate-700 px-4 py-2 text-white shadow hover:brightness-110">Générer avec IA</button>
+    </div>
+  </div>
+
+  <script>
+    const toggle = document.getElementById('mode-switch');
+    const panel = document.getElementById('ai-panel');
+    const segManual = document.getElementById('seg-manual');
+    const segAI = document.getElementById('seg-ai');
+    const manualLink = document.getElementById('manual-link');
+
+    function showPanel(){
+      panel.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        panel.classList.remove('opacity-0','translate-y-2');
+      });
+    }
+    function hidePanel(){
+      panel.classList.add('opacity-0','translate-y-2');
+      panel.addEventListener('transitionend', function onEnd(e){
+        if (e.target !== panel) return;
+        panel.removeEventListener('transitionend', onEnd);
+        if (panel.classList.contains('opacity-0')) panel.classList.add('hidden');
+      });
+    }
+    function update(){
+      const isAI = toggle.checked;
+      manualLink.classList.toggle('hidden', isAI);
+      if (isAI) showPanel(); else hidePanel();
+    }
+
+    segManual.addEventListener('click', () => { toggle.checked = false; update(); });
+    segAI.addEventListener('click', () => { toggle.checked = true; update(); });
+    toggle.addEventListener('change', update);
+
+    update();
+  </script>
+</section> 
