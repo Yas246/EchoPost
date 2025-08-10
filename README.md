@@ -1,97 +1,111 @@
-# EchoPost
+# **EchoPost**
 
-Publiez rapidement sur Twitter/X et LinkedIn, avec ou sans IA.
+### **Publiez sur Twitter/X et LinkedIn, avec ou sans l'aide de l'IA.**
 
-## Aperçu
+EchoPost est un outil de publication sociale qui vous permet de gérer et de diffuser rapidement votre contenu sur Twitter/X et LinkedIn. Il offre la flexibilité de rédiger vos publications manuellement ou de les générer automatiquement grâce à l'intelligence artificielle (IA) basée sur Gemini.
 
-- Backend FastAPI, UI Astro (Tailwind)
-- Génération de contenu (Gemini) avec lien optionnel pris en compte pour Twitter (≤ 280)
-- Publication multi-plateforme avec médias
-- Journaux en SQLite et panneau de logs repliable dans l’UI
+-----
 
-## Fonctionnalités
+## **Fonctionnalités**
 
-- Modes: Manuel ou IA (segmented control)
-- Twitter/X:
-  - Texte ≤ 280 (l’URL optionnelle est ajoutée à la fin et prise en compte)
-  - Médias: images ≤ 4 ou 1 vidéo MP4 (limites usuelles ~120s pour comptes non‑premium)
-- LinkedIn:
-  - Texte (jusqu’à ~3000 caractères)
-  - Médias: images ≤ 9 ou 1 vidéo MP4 (upload natif via Assets + UGC Posts)
-- Sélection de fichiers: avertissements par plateforme (non bloquants)
-- Toasters de retour en haut à droite; nettoyage auto des fichiers locaux après succès
+  * **Modes de publication :** Choisissez entre le mode **Manuel** (vous rédigez le contenu) et le mode **IA** (Gemini génère le texte pour vous).
+  * **Génération de contenu :** L'IA peut créer des posts à partir d'une simple idée ou d'un lien que vous fournissez.
+  * **Publication multi-plateforme :** Publiez simultanément sur Twitter/X et LinkedIn.
+  * **Gestion des médias :**
+      * **Twitter/X :** Supporte jusqu'à 4 images ou 1 vidéo (MP4). Le texte est limité à 280 caractères, avec l'URL ajoutée automatiquement.
+      * **LinkedIn :** Supporte jusqu'à 9 images ou 1 vidéo (MP4). Le texte peut atteindre environ 3000 caractères.
+  * **Interface utilisateur (UI) :** Une interface propre et réactive vous permet de rédiger, d'ajouter des fichiers et de publier facilement. Un panneau de logs repliable est disponible pour suivre l'état de chaque publication.
 
-## Prérequis
+-----
 
-- Python 3.10+
-- Node 18+
+## **Technologie**
 
-## Démarrage rapide (Windows CMD)
+  * **Backend :** FastAPI
+  * **Frontend :** Astro (Tailwind)
+  * **Base de données :** SQLite pour les journaux de publication
+  * **Génération de contenu :** Gemini API
 
-```bat
+-----
 
+## **Prérequis**
+
+  * Python 3.10+
+  * Node 18+
+
+-----
+
+## **Démarrage rapide (Windows)**
+
+Pour lancer l'application, suivez ces étapes depuis votre ligne de commande :
+
+```sh
+# 1. Configuration de l'environnement Python
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 
+# 2. Configuration des variables d'environnement
 copy .env.example .env
-REM Éditez .env (voir Config)
+Modifiez le fichier .env avec vos clés API.
 
+# 3. Lancement du backend
 uvicorn app:app --reload --port 8000
 
+# 4. Dans un nouveau terminal, lancez le frontend
 cd web
 npm install
 npm run dev
 ```
 
-- UI: http://localhost:4321 (proxy → API 8000)
+L'interface utilisateur sera accessible sur votre navigateur à l'adresse suivante : `http://localhost:4321`.
 
-## Configuration (.env)
+-----
+
+## **Configuration (.env)**
+
+Modifiez le fichier `.env` pour y inclure vos clés d'accès aux services.
 
 ```env
-# Optionnel
+# Clé Gemini (optionnelle pour la génération IA)
 GEMINI_API_KEY=
 
-# Twitter/X (user context)
+# Clés Twitter/X
 TWITTER_API_KEY=
 TWITTER_API_SECRET=
 TWITTER_ACCESS_TOKEN=
 TWITTER_ACCESS_TOKEN_SECRET=
 
-# LinkedIn
+# Clé LinkedIn
 LINKEDIN_ACCESS_TOKEN=
-# Optionnel (publier au nom d’une page)
+# URN de page LinkedIn (optionnel, pour publier au nom d'une page)
 LINKEDIN_ORG_URN=urn:li:organization:123456
 ```
 
-### Obtenir un access token LinkedIn (résumé)
+-----
 
-1. Dans LinkedIn Developers → Products: ajoute "Share on LinkedIn" (w_member_social) et "Sign In with LinkedIn using OpenID Connect" (openid).
-2. Authorized redirect URLs: `http://localhost:4321/callback`
-3. Ouvre:  
-   `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=CLIENT_ID&redirect_uri=http%3A%2F%2Flocalhost%3A4321%2Fcallback&scope=w_member_social%20openid`
-4. Échange le code via accessToken et place `LINKEDIN_ACCESS_TOKEN` dans `.env`.
+## **Utilisation de l'API (exemples)**
 
-## Utilisation
+Vous pouvez également interagir avec le backend directement via son API.
 
-- Depuis l’UI: rédige les deux posts, ajoute un lien (optionnel pour Twitter), sélectionne les plateformes et les fichiers, clique Publier.
-- Panneau "Détails de la publication (logs)": replié par défaut, ouvre‑le si besoin.
-
-API minimale
+#### **Générer un post avec l'IA**
 
 ```bash
-# Générer (IA)
 curl -X POST http://127.0.0.1:8000/generate \
   -H "Content-Type: application/json" \
   -d '{"idea":"Lancement produit","url":"https://exemple.com"}'
+```
 
-# Publier (LinkedIn texte)
+#### **Publier un post sur LinkedIn (texte simple)**
+
+```bash
 curl -X POST http://127.0.0.1:8000/publish \
   -F "platforms=linkedin" \
   -F "linkedin_content=Hello LinkedIn!"
 ```
 
-## Notes
+-----
 
-- Les fichiers uploadés sont stockés brièvement sous `static/uploads/` puis supprimés automatiquement après une publication réussie.
-- Les limites réelles côté plateformes peuvent varier selon le niveau d’accès des comptes.
+## **Notes**
+
+  * Les fichiers que vous uploadez sont stockés temporairement et sont **automatiquement supprimés** après une publication réussie pour des raisons de sécurité et de performance.
+  * Les limites réelles de publication (taille des médias, durée des vidéos) peuvent varier en fonction de l'état de votre compte sur chaque plateforme.
